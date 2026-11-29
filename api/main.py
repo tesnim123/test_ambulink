@@ -1,10 +1,11 @@
 import os
+from datetime import datetime, timedelta, timezone
 from typing import Literal
 
 import psycopg
 from fastapi import FastAPI, HTTPException
 from psycopg.rows import dict_row
-from pydantic import BaseModel
+from pydantic import AwareDatetime, BaseModel, Field
 
 app = FastAPI(title="AmbuLink - API de test")
 
@@ -13,6 +14,12 @@ Status = Literal["disponible", "en_mission", "maintenance"]
 
 class StatusUpdate(BaseModel):
     status: Status
+
+
+class Position(BaseModel):
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+    recorded_at: AwareDatetime
 
 
 def connect():
@@ -53,3 +60,23 @@ def update_status(code: str, body: StatusUpdate):
     if row is None:
         raise HTTPException(404, "ambulance introuvable")
     return row
+
+
+@app.put("/ambulances/{code}/position")
+def update_position(code: str, body: Position):
+    # Une horloge en avance bloquerait toutes les positions suivantes
+    if body.recorded_at > datetime.now(timezone.utc) + timedelta(minutes=1):
+        raise HTTPException(422, "recorded_at est dans le futur")
+    with connect() as conn:
+        # Après une coupure réseau, une ancienne position ne doit pas écraser une récente
+        updated = conn.execute(
+            """UPDATE ambulances
+               SET latitude = %s, longitude = %s, position_at = %s, updated_at = now()
+               WHERE code = %s AND (position_at IS NULL OR position_at < %s)""",
+            (body.latitude, body.longitude, body.recorded_at, code, body.recorded_at),
+        ).rowcount
+        if not updated and not conn.execute(
+            "SELECT 1 FROM ambulances WHERE code = %s", (code,)
+        ).fetchone():
+            raise HTTPException(404, "ambulance introuvable")
+    return {"applied": bool(updated)}

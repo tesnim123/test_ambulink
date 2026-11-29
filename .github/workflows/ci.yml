@@ -1,0 +1,16 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env
+      - run: docker compose up -d --build --wait
+      - run: python3 scripts/smoke_test.py
+      - run: python3 scripts/simulate.py
+      - run: sh scripts/restore_test.sh
+      - if: failure()
+        run: docker compose logs

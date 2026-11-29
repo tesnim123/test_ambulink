@@ -1,7 +1,7 @@
 # Plan de déploiement – ING-06 (une page)
 
 **Hypothèse de charge :** 500 ambulances envoyant leur position toutes les 5 s, soit environ 100 écritures/s.
-Le prototype fourni couvre la lecture et le changement de statut ; l'ingestion des positions reste à ajouter.
+Le prototype reçoit les positions et ignore celles qui arrivent en retard ; il ne garde pas d'historique.
 
 ## 1. Environnements
 | Environnement | Infrastructure | Données | Déploiement |
@@ -24,6 +24,9 @@ Secrets dans un gestionnaire dédié, HTTPS obligatoire, authentification des cl
 - Logs JSON centralisés (Loki). Sondes de disponibilité sur `/health`.
 - Alertes initiales : erreurs 5xx > 1 % pendant 5 min, p95 > 500 ms pendant 5 min, disque > 80 %, échec de sauvegarde,
   ambulance en mission sans position depuis 30 s.
+
+**Mode dégradé (à prévoir) :** sans réseau, l'ambulance garde ses positions et les renvoie ensuite ; l'écran de régulation
+affiche l'âge de chaque position ; une procédure radio prend le relais si la plateforme est indisponible.
 
 ## 4. Sauvegardes et reprise
 - Objectifs : perte de données maximale (RPO) de 5 min, reprise (RTO) en 30 min.
