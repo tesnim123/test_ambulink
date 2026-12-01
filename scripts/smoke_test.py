@@ -5,7 +5,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
-URL = os.getenv("API_URL", "http://localhost:8000")
+URL = os.getenv("API_URL", "http://127.0.0.1:8000")
 
 
 def call(method, path, body=None):

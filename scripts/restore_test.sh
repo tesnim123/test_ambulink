@@ -1,5 +1,5 @@
 #!/bin/sh
-# Vérifie qu'une sauvegarde est réellement restaurable, sans toucher à la base principale
+# Verifie qu'une sauvegarde est restaurable, sans toucher a la base principale
 set -eu
 docker compose exec -T db sh -eu -c '
   dropdb -U "$POSTGRES_USER" --if-exists restore_check

@@ -7,7 +7,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
-URL = os.getenv("API_URL", "http://localhost:8000")
+URL = os.getenv("API_URL", "http://127.0.0.1:8000")
 FLEET, INTERVAL, DURATION = 500, 5, int(os.getenv("DURATION", "60"))
 
 
