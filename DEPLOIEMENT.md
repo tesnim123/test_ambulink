@@ -2,6 +2,7 @@
 
 **Hypothèse de charge :** 500 ambulances envoyant leur position toutes les 5 s, soit environ 100 écritures/s.
 Le prototype reçoit les positions et ignore celles qui arrivent en retard ; il ne garde pas d'historique.
+Ce plan décrit la cible de production, non implémentée sauf mention dans le README.
 
 ## 1. Environnements
 | Environnement | Infrastructure | Données | Déploiement |
