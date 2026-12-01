@@ -57,7 +57,6 @@ La CI GitHub Actions lance ces vérifications à chaque push.
 
 ## Résultats mesurés (en local)
 Simulation de 500 ambulances (6 000 requêtes sur 60 s), sous Windows avec Docker.
-Machine : [processeur, RAM, système]
 
 | Version de l'API | Débit | Erreurs | p95 |
 |---|---|---|---|
